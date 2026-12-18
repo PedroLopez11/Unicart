@@ -1,0 +1,71 @@
+rules_version = '2';
+
+// Reglas de seguridad de Cloud Firestore: cada familia solo puede ver y cambiar lo suyo.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isMember(familyId) {
+      return isSignedIn() && request.auth.uid in
+        get(/databases/$(database)/documents/families/$(familyId)).data.members;
+    }
+
+    function isValidName(name) {
+      return name is string && name.size() > 0 && name.size() <= 100;
+    }
+
+    // A qué familia pertenece cada usuario. Solo lo ve y lo cambia él mismo.
+    match /users/{userId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Quien conoce el código puede leer su invitación, pero nadie puede listarlas todas.
+    match /invites/{code} {
+      allow get: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.auth.uid in familyAfter(request.resource.data.familyId).members
+        && familyAfter(request.resource.data.familyId).inviteCode == code;
+
+      // La familia tal como quedará al terminar la transacción que la crea.
+      function familyAfter(familyId) {
+        return getAfter(/databases/$(database)/documents/families/$(familyId)).data;
+      }
+    }
+
+    match /families/{familyId} {
+      allow read: if isSignedIn() && request.auth.uid in resource.data.members;
+
+      allow create: if isSignedIn()
+        && isValidName(request.resource.data.name)
+        && request.resource.data.members.keys().hasOnly([request.auth.uid])
+        && isValidName(request.resource.data.members[request.auth.uid]);
+
+      // Cada persona solo puede añadirse o quitarse a sí misma. Para unirse hace falta el id de
+      // la familia, que no se puede adivinar y solo se obtiene con el código de invitación.
+      allow update: if isSignedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+        && request.resource.data.members.diff(resource.data.members).affectedKeys()
+             .hasOnly([request.auth.uid])
+        && (!(request.auth.uid in request.resource.data.members)
+             || isValidName(request.resource.data.members[request.auth.uid]));
+
+      match /products/{productId} {
+        allow read, delete: if isMember(familyId);
+        allow create, update: if isMember(familyId) && isValidName(request.resource.data.name);
+      }
+
+      match /lists/{listId} {
+        allow read, delete: if isMember(familyId);
+        allow create, update: if isMember(familyId) && isValidName(request.resource.data.name);
+
+        match /items/{itemId} {
+          allow read, delete: if isMember(familyId);
+          allow create, update: if isMember(familyId) && isValidName(request.resource.data.name);
+        }
+      }
+    }
+  }
+}

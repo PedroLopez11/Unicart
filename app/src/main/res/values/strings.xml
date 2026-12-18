@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lista de la compra</string>
+
+    <!-- Generales -->
+    <string name="cancel">Cancelar</string>
+    <string name="save">Guardar</string>
+    <string name="delete">Borrar</string>
+    <string name="edit">Editar</string>
+    <string name="rename">Cambiar nombre</string>
+    <string name="back">Volver</string>
+    <string name="retry">Reintentar</string>
+    <string name="more_options">Más opciones</string>
+    <string name="sign_out">Cerrar sesión</string>
+    <string name="name">Nombre</string>
+
+    <!-- Firebase sin configurar -->
+    <string name="not_configured_title">Falta configurar Firebase</string>
+    <string name="not_configured_text">Copia el archivo google-services.json en la carpeta app/ del proyecto y vuelve a compilar.</string>
+
+    <!-- Acceso -->
+    <string name="sign_in">Iniciar sesión</string>
+    <string name="register">Crear cuenta</string>
+    <string name="email">Correo electrónico</string>
+    <string name="password">Contraseña</string>
+    <string name="password_hint">Mínimo 6 caracteres</string>
+    <string name="go_to_register">¿No tienes cuenta? Créala</string>
+    <string name="go_to_sign_in">¿Ya tienes cuenta? Inicia sesión</string>
+    <string name="forgot_password">He olvidado la contraseña</string>
+    <string name="reset_email_sent">Si el correo está registrado, recibirás un enlace para cambiar la contraseña.</string>
+
+    <!-- Familia -->
+    <string name="setup_title">Tu familia</string>
+    <string name="setup_text">Las listas se comparten con tu familia. Una persona la crea y las demás se unen con su código.</string>
+    <string name="your_name">¿Cómo te llamas?</string>
+    <string name="create_family">Crear familia</string>
+    <string name="join_family">Unirme</string>
+    <string name="family_name">Nombre de la familia</string>
+    <string name="invite_code">Código de invitación</string>
+    <string name="invite_code_text">Compártelo para que los demás se unan.</string>
+    <string name="share_code">Compartir código</string>
+    <string name="share_code_message">Únete a nuestra familia en la app Lista de la compra con el código %1$s</string>
+    <string name="members">Miembros</string>
+    <string name="member_you">%1$s (tú)</string>
+    <string name="leave_family">Salir de la familia</string>
+    <string name="leave_family_confirm">Dejarás de ver las listas y los productos. Para volver necesitarás el código de invitación.</string>
+    <string name="leave">Salir</string>
+
+    <!-- Navegación -->
+    <string name="tab_lists">Listas</string>
+    <string name="tab_products">Productos</string>
+    <string name="tab_family">Familia</string>
+
+    <!-- Listas -->
+    <string name="new_list">Nueva lista</string>
+    <string name="lists_empty">Todavía no hay listas. Crea la primera con el botón +.</string>
+    <string name="list_created_at">Creada el %1$s</string>
+    <string name="delete_list_confirm">Se borrará «%1$s» para toda la familia.</string>
+
+    <!-- Contenido de una lista -->
+    <string name="items_empty">La lista está vacía. Añade productos con el botón +.</string>
+    <string name="any_supermarket">Cualquier supermercado</string>
+    <string name="checked_items">Comprado (%1$d)</string>
+    <string name="delete_checked">Quitar lo comprado</string>
+    <string name="add_products">Añadir productos</string>
+    <string name="search_products">Buscar o escribir un producto</string>
+    <string name="clear_search">Borrar búsqueda</string>
+    <string name="create_product_named">Crear «%1$s»</string>
+    <string name="in_list">En la lista: %1$d</string>
+    <string name="increase">Añadir uno</string>
+    <string name="decrease">Quitar uno</string>
+
+    <!-- Productos -->
+    <string name="new_product">Nuevo producto</string>
+    <string name="edit_product">Editar producto</string>
+    <string name="products_empty">Guarda aquí los productos que compráis a menudo para no escribirlos cada vez.</string>
+    <string name="no_results">No hay productos que coincidan.</string>
+    <string name="supermarket">Supermercado</string>
+    <string name="supermarket_hint">Solo si es exclusivo; si no, déjalo vacío</string>
+    <string name="exclusive_of">Solo en %1$s</string>
+    <string name="save_for_later">Guardar para otras listas</string>
+    <string name="delete_product_confirm">Se borrará «%1$s» de los productos guardados. Seguirá en las listas que ya lo tienen.</string>
+
+    <!-- Errores -->
+    <string name="error_network">No hay conexión. Comprueba internet e inténtalo de nuevo.</string>
+    <string name="error_invalid_credentials">El correo o la contraseña no son correctos.</string>
+    <string name="error_email_in_use">Ya hay una cuenta con ese correo.</string>
+    <string name="error_weak_password">La contraseña debe tener al menos 6 caracteres.</string>
+    <string name="error_too_many_requests">Demasiados intentos. Espera un poco y vuelve a probar.</string>
+    <string name="error_invite_not_found">Ese código no existe. Revísalo e inténtalo de nuevo.</string>
+    <string name="error_permission_denied">No tienes permiso para ver o cambiar estos datos.</string>
+    <string name="error_not_found">Ese elemento ya no existe.</string>
+    <string name="error_duplicate_product">Ese producto ya está guardado.</string>
+    <string name="error_unknown">Algo ha salido mal. Inténtalo de nuevo.</string>
+</resources>
