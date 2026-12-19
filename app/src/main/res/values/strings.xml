@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Lista de la compra</string>
+    <string name="app_name">Unicart</string>
 
     <!-- Generales -->
     <string name="cancel">Cancelar</string>
@@ -39,7 +39,7 @@
     <string name="invite_code">Código de invitación</string>
     <string name="invite_code_text">Compártelo para que los demás se unan.</string>
     <string name="share_code">Compartir código</string>
-    <string name="share_code_message">Únete a nuestra familia en la app Lista de la compra con el código %1$s</string>
+    <string name="share_code_message">Únete a nuestra familia en la app Unicart con el código %1$s</string>
     <string name="members">Miembros</string>
     <string name="member_you">%1$s (tú)</string>
     <string name="leave_family">Salir de la familia</string>

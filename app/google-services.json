@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "212065019873",
+    "project_id": "practica-adm-android",
+    "storage_bucket": "practica-adm-android.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:212065019873:android:4ac915aa14b185b3e314a0",
+        "android_client_info": {
+          "package_name": "com.unicart.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAoX8wC5E1879wLnCqC8uo_fH49mbBRyn0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

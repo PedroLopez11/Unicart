@@ -16,7 +16,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.familia.listacompra"
+        applicationId = "com.unicart.app"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
