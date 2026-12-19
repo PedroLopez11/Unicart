@@ -78,7 +78,7 @@ class ShoppingListViewModel(
         if (existing != null && !existing.isChecked) {
             changeQuantity(existing, 1)
         } else {
-            saveItem(ShoppingItem(product.id, product.name, product.supermarket))
+            saveItem(product.toShoppingItem())
         }
     }
 
@@ -102,7 +102,7 @@ class ShoppingListViewModel(
         if (saveForLater) {
             launchReportingErrors(errors) { productRepository.saveProduct(familyId, product) }
         }
-        saveItem(ShoppingItem(product.id, product.name, product.supermarket))
+        saveItem(product.toShoppingItem())
     }
 
     fun setChecked(item: ShoppingItem, checked: Boolean) {
@@ -144,7 +144,15 @@ class ShoppingListViewModel(
         val productsById = products.associateBy { it.id }
         return map { item ->
             val product = productsById[item.id] ?: return@map item
-            item.copy(name = product.name, supermarket = product.supermarket)
+            product.toShoppingItem().copy(quantity = item.quantity, isChecked = item.isChecked)
         }
     }
+
+    private fun Product.toShoppingItem() = ShoppingItem(
+        id = id,
+        name = name,
+        supermarket = supermarket,
+        brand = brand,
+        category = category,
+    )
 }

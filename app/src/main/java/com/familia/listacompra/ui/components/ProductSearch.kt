@@ -44,8 +44,11 @@ fun ProductSearchField(
     )
 }
 
-/** Productos cuyo nombre o supermercado contiene [query], sin distinguir mayúsculas ni tildes. */
+/** Productos cuyo nombre, marca o supermercado contiene [query], sin mirar mayúsculas ni tildes. */
 fun List<Product>.matching(query: String): List<Product> {
     val text = query.normalized()
-    return filter { text in it.name.normalized() || text in it.supermarket.orEmpty().normalized() }
+    return filter { product ->
+        listOfNotNull(product.name, product.brand, product.supermarket)
+            .any { text in it.normalized() }
+    }
 }

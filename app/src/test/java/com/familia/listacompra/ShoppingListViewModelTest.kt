@@ -2,6 +2,7 @@ package com.familia.listacompra
 
 import com.familia.listacompra.data.AppError
 import com.familia.listacompra.data.model.Product
+import com.familia.listacompra.data.model.ProductCategory
 import com.familia.listacompra.data.model.ShoppingItem
 import com.familia.listacompra.ui.lists.ShoppingListViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -106,6 +107,43 @@ class ShoppingListViewModelTest {
 
         products.products.value = emptyList()
         assertEquals("Leche", viewModel.uiState.value.items.single().name)
+    }
+
+    @Test
+    fun `la línea guarda la marca y la categoría del producto`() = test {
+        val yogurt = Product(
+            id = "yogurt",
+            name = "Yogur",
+            brand = "Danone",
+            category = ProductCategory.DAIRY_AND_EGGS,
+        )
+        val viewModel = createViewModel()
+        viewModel.addProduct(yogurt)
+
+        // Se mira lo guardado: el producto no está en el catálogo, como si se hubiera borrado.
+        val item = lists.items.value.single()
+        assertEquals("Danone", item.brand)
+        assertEquals(ProductCategory.DAIRY_AND_EGGS, item.category)
+    }
+
+    @Test
+    fun `cambiar la marca en el catálogo conserva la cantidad y lo comprado`() = test {
+        lists.items.value = listOf(ShoppingItem("milk", "Leche", quantity = 3, isChecked = true))
+        products.products.value =
+            listOf(milk.copy(brand = "Pascual", category = ProductCategory.DAIRY_AND_EGGS))
+        val viewModel = createViewModel()
+
+        assertEquals(
+            ShoppingItem(
+                id = "milk",
+                name = "Leche",
+                brand = "Pascual",
+                category = ProductCategory.DAIRY_AND_EGGS,
+                quantity = 3,
+                isChecked = true,
+            ),
+            viewModel.uiState.value.items.single(),
+        )
     }
 
     @Test

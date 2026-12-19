@@ -28,14 +28,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.familia.listacompra.R
 import com.familia.listacompra.data.model.MAX_NAME_LENGTH
+import com.familia.listacompra.data.model.ProductCategory
 import com.familia.listacompra.data.model.normalized
+import com.familia.listacompra.ui.products.ProductForm
+
+/** Dígitos del código más largo, el GTIN-14; los habituales tienen 8, 12 o 13. */
+private const val MAX_BARCODE_LENGTH = 14
 
 /**
  * Formulario para crear o editar un producto.
  *
+ * @param showDetails muestra también la marca, la categoría y el código de barras.
  * @param showSaveForLater muestra la casilla para decidir si se guarda en el catálogo; si está
  * oculta, `saveForLater` llega siempre como true.
  */
@@ -43,14 +50,17 @@ import com.familia.listacompra.data.model.normalized
 fun ProductDialog(
     title: String,
     supermarkets: List<String>,
-    onConfirm: (name: String, supermarket: String, saveForLater: Boolean) -> Unit,
+    onConfirm: (form: ProductForm, saveForLater: Boolean) -> Unit,
     onDismiss: () -> Unit,
-    initialName: String = "",
-    initialSupermarket: String = "",
+    initial: ProductForm = ProductForm(name = ""),
+    showDetails: Boolean = true,
     showSaveForLater: Boolean = false,
 ) {
-    var name by rememberSaveable { mutableStateOf(initialName) }
-    var supermarket by rememberSaveable { mutableStateOf(initialSupermarket) }
+    var name by rememberSaveable { mutableStateOf(initial.name) }
+    var supermarket by rememberSaveable { mutableStateOf(initial.supermarket) }
+    var brand by rememberSaveable { mutableStateOf(initial.brand) }
+    var category by rememberSaveable { mutableStateOf(initial.category) }
+    var barcode by rememberSaveable { mutableStateOf(initial.barcode) }
     var saveForLater by rememberSaveable { mutableStateOf(true) }
 
     AlertDialog(
@@ -71,11 +81,36 @@ fun ProductDialog(
                     ),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (showDetails) {
+                    OutlinedTextField(
+                        value = brand,
+                        onValueChange = { brand = it.take(MAX_NAME_LENGTH) },
+                        label = { Text(stringResource(R.string.brand)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Words,
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    CategoryField(value = category, onValueChange = { category = it })
+                }
                 SupermarketField(
                     value = supermarket,
                     onValueChange = { supermarket = it },
                     suggestions = supermarkets,
                 )
+                if (showDetails) {
+                    OutlinedTextField(
+                        value = barcode,
+                        onValueChange = { text ->
+                            barcode = text.filter { it in '0'..'9' }.take(MAX_BARCODE_LENGTH)
+                        },
+                        label = { Text(stringResource(R.string.barcode)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 if (showSaveForLater) {
                     Row(
                         modifier = Modifier
@@ -97,7 +132,10 @@ fun ProductDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    onConfirm(name, supermarket, saveForLater)
+                    onConfirm(
+                        ProductForm(name, supermarket, brand, category, barcode),
+                        saveForLater,
+                    )
                     onDismiss()
                 },
                 enabled = name.isNotBlank(),
@@ -107,6 +145,41 @@ fun ProductDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
+}
+
+/** Desplegable para elegir una de las categorías; no admite texto libre. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CategoryField(
+    value: ProductCategory,
+    onValueChange: (ProductCategory) -> Unit,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+        OutlinedTextField(
+            value = stringResource(value.labelRes),
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(stringResource(R.string.category)) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            ProductCategory.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(option.labelRes)) },
+                    onClick = {
+                        onValueChange(option)
+                        expanded = false
+                    },
+                )
+            }
+        }
+    }
 }
 
 /** Campo de texto libre con los supermercados conocidos como sugerencias. */

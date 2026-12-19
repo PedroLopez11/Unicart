@@ -75,11 +75,29 @@
     <string name="edit_product">Editar producto</string>
     <string name="products_empty">Guarda aquí los productos que compráis a menudo para no escribirlos cada vez.</string>
     <string name="no_results">No hay productos que coincidan.</string>
+    <string name="brand">Marca</string>
+    <string name="category">Categoría</string>
+    <string name="barcode">Código de barras</string>
     <string name="supermarket">Supermercado</string>
     <string name="supermarket_hint">Solo si es exclusivo; si no, déjalo vacío</string>
     <string name="exclusive_of">Solo en %1$s</string>
     <string name="save_for_later">Guardar para otras listas</string>
     <string name="delete_product_confirm">Se borrará «%1$s» de los productos guardados. Seguirá en las listas que ya lo tienen.</string>
+
+    <!-- Categorías -->
+    <string name="category_fruit_and_vegetables">Frutas y verduras</string>
+    <string name="category_meat">Carne y charcutería</string>
+    <string name="category_fish">Pescado y marisco</string>
+    <string name="category_dairy_and_eggs">Lácteos y huevos</string>
+    <string name="category_bakery">Panadería</string>
+    <string name="category_pantry">Despensa</string>
+    <string name="category_snacks_and_sweets">Dulces y aperitivos</string>
+    <string name="category_drinks">Bebidas</string>
+    <string name="category_frozen">Congelados</string>
+    <string name="category_prepared_meals">Platos preparados</string>
+    <string name="category_hygiene">Higiene</string>
+    <string name="category_cleaning">Limpieza</string>
+    <string name="category_other">Otros</string>
 
     <!-- Errores -->
     <string name="error_network">No hay conexión. Comprueba internet e inténtalo de nuevo.</string>

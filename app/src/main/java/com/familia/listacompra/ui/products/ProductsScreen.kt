@@ -38,6 +38,7 @@ import com.familia.listacompra.ui.components.ErrorSnackbarEffect
 import com.familia.listacompra.ui.components.LoadingBox
 import com.familia.listacompra.ui.components.ProductDialog
 import com.familia.listacompra.ui.components.ProductSearchField
+import com.familia.listacompra.ui.components.labelRes
 import com.familia.listacompra.ui.components.matching
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -91,7 +92,7 @@ fun ProductsScreen(viewModel: ProductsViewModel) {
         ProductDialog(
             title = stringResource(R.string.new_product),
             supermarkets = uiState.supermarkets,
-            onConfirm = { name, supermarket, _ -> viewModel.saveProduct(null, name, supermarket) },
+            onConfirm = { form, _ -> viewModel.saveProduct(null, form) },
             onDismiss = { isCreating = false },
         )
     }
@@ -99,11 +100,8 @@ fun ProductsScreen(viewModel: ProductsViewModel) {
         ProductDialog(
             title = stringResource(R.string.edit_product),
             supermarkets = uiState.supermarkets,
-            initialName = product.name,
-            initialSupermarket = product.supermarket.orEmpty(),
-            onConfirm = { name, supermarket, _ ->
-                viewModel.saveProduct(product, name, supermarket)
-            },
+            initial = product.toForm(),
+            onConfirm = { form, _ -> viewModel.saveProduct(product, form) },
             onDismiss = { editing = null },
         )
     }
@@ -133,10 +131,18 @@ private fun ProductList(
             ListItem(
                 headlineContent = { Text(product.name) },
                 supportingContent = {
-                    Text(
-                        product.supermarket?.let { stringResource(R.string.exclusive_of, it) }
-                            ?: stringResource(R.string.any_supermarket),
-                    )
+                    Column {
+                        Text(
+                            listOfNotNull(
+                                product.brand,
+                                stringResource(product.category.labelRes),
+                            ).joinToString(" · "),
+                        )
+                        Text(
+                            product.supermarket?.let { stringResource(R.string.exclusive_of, it) }
+                                ?: stringResource(R.string.any_supermarket),
+                        )
+                    }
                 },
                 trailingContent = {
                     IconButton(onClick = { onDelete(product) }) {

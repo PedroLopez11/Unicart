@@ -26,16 +26,34 @@ data class FamilyMember(
  *
  * @property supermarket supermercado al que pertenece si es exclusivo, o null si se puede
  * comprar en cualquiera.
+ * @property brand marca, o null si no se ha indicado.
+ * @property category sección del supermercado en la que se encuentra.
+ * @property barcode dígitos del código de barras (EAN o UPC), o null si no se conoce.
  */
 data class Product(
     val id: String,
     val name: String,
     val supermarket: String? = null,
+    val brand: String? = null,
+    val category: ProductCategory = ProductCategory.OTHER,
+    val barcode: String? = null,
 ) {
-    /** Mismo nombre y mismo supermercado, sin distinguir mayúsculas ni tildes. */
+    /**
+     * Indica si son el mismo producto, aunque tengan distinto [id].
+     *
+     * Si los dos tienen código de barras, decide el código: identifica el producto exacto y
+     * distingue, por ejemplo, la leche de 1 L de la de 200 ml. Si falta alguno, se comparan el
+     * nombre, la marca y el supermercado sin distinguir mayúsculas ni tildes. La categoría no
+     * cuenta, porque solo sirve para clasificar.
+     */
     fun isSameAs(other: Product): Boolean =
-        name.normalized() == other.name.normalized() &&
-            supermarket?.normalized() == other.supermarket?.normalized()
+        if (barcode != null && other.barcode != null) {
+            barcode == other.barcode
+        } else {
+            name.normalized() == other.name.normalized() &&
+                brand?.normalized() == other.brand?.normalized() &&
+                supermarket?.normalized() == other.supermarket?.normalized()
+        }
 }
 
 data class ShoppingList(
@@ -49,12 +67,14 @@ data class ShoppingList(
  *
  * Si procede de un producto guardado, [id] es el mismo que el del producto. Así, si dos personas
  * añaden "Leche" a la vez, ambas escriben el mismo documento y no aparece duplicada.
- * [name] y [supermarket] se copian para que la línea siga siendo legible si se borra el producto.
+ * Los demás datos del producto se copian para que la línea siga completa si este se borra.
  */
 data class ShoppingItem(
     val id: String,
     val name: String,
     val supermarket: String? = null,
+    val brand: String? = null,
+    val category: ProductCategory = ProductCategory.OTHER,
     val quantity: Int = 1,
     val isChecked: Boolean = false,
 )

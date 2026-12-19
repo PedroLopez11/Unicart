@@ -1,6 +1,7 @@
 package com.familia.listacompra.data.firebase
 
 import com.familia.listacompra.data.model.Product
+import com.familia.listacompra.data.model.ProductCategory
 import com.familia.listacompra.data.model.normalized
 import com.familia.listacompra.data.repository.ProductRepository
 import com.google.firebase.firestore.DocumentSnapshot
@@ -9,7 +10,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 
-/** Documentos `families/{familyId}/products/{productId}`: `name` y `supermarket`. */
+/**
+ * Documentos `families/{familyId}/products/{productId}`: `name`, `supermarket`, `brand`,
+ * `category` y `barcode`. Solo `name` es obligatorio.
+ */
 class FirestoreProductRepository(private val firestore: FirebaseFirestore) : ProductRepository {
 
     override fun observeProducts(familyId: String): Flow<List<Product>> =
@@ -21,7 +25,15 @@ class FirestoreProductRepository(private val firestore: FirebaseFirestore) : Pro
     override suspend fun saveProduct(familyId: String, product: Product) {
         firebaseCall {
             firestore.productsCollection(familyId).document(product.id)
-                .set(mapOf("name" to product.name, "supermarket" to product.supermarket))
+                .set(
+                    mapOf(
+                        "name" to product.name,
+                        "supermarket" to product.supermarket,
+                        "brand" to product.brand,
+                        "category" to product.category.name,
+                        "barcode" to product.barcode,
+                    ),
+                )
                 .await()
         }
     }
@@ -36,5 +48,8 @@ class FirestoreProductRepository(private val firestore: FirebaseFirestore) : Pro
         id = id,
         name = getString("name").orEmpty(),
         supermarket = getString("supermarket"),
+        brand = getString("brand"),
+        category = ProductCategory.fromName(getString("category")),
+        barcode = getString("barcode"),
     )
 }

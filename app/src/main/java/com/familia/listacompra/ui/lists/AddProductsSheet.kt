@@ -31,6 +31,7 @@ import com.familia.listacompra.data.model.ShoppingItem
 import com.familia.listacompra.ui.components.ProductDialog
 import com.familia.listacompra.ui.components.ProductSearchField
 import com.familia.listacompra.ui.components.matching
+import com.familia.listacompra.ui.products.ProductForm
 
 /**
  * Panel para añadir productos a la lista: se elige entre los guardados o se crea uno nuevo. Queda
@@ -82,8 +83,15 @@ fun AddProductsSheet(
                 items(products.matching(query), key = { it.id }) { product ->
                     ListItem(
                         headlineContent = { Text(product.name) },
-                        supportingContent = product.supermarket?.let {
-                            { Text(stringResource(R.string.exclusive_of, it)) }
+                        supportingContent = {
+                            // La marca distingue dos productos guardados con el mismo nombre.
+                            val details = listOfNotNull(
+                                product.brand,
+                                product.supermarket?.let {
+                                    stringResource(R.string.exclusive_of, it)
+                                },
+                            )
+                            if (details.isNotEmpty()) Text(details.joinToString(" · "))
                         },
                         trailingContent = pendingById[product.id]?.let {
                             {
@@ -105,10 +113,11 @@ fun AddProductsSheet(
         ProductDialog(
             title = stringResource(R.string.new_product),
             supermarkets = supermarkets,
-            initialName = query.trim(),
+            initial = ProductForm(name = query.trim()),
+            showDetails = false,
             showSaveForLater = true,
-            onConfirm = { name, supermarket, saveForLater ->
-                onAddNewProduct(name, supermarket, saveForLater)
+            onConfirm = { form, saveForLater ->
+                onAddNewProduct(form.name, form.supermarket, saveForLater)
                 query = ""
             },
             onDismiss = { isCreating = false },

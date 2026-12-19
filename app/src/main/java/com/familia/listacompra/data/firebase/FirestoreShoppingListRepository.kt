@@ -1,5 +1,6 @@
 package com.familia.listacompra.data.firebase
 
+import com.familia.listacompra.data.model.ProductCategory
 import com.familia.listacompra.data.model.ShoppingItem
 import com.familia.listacompra.data.model.ShoppingList
 import com.familia.listacompra.data.model.normalized
@@ -16,8 +17,8 @@ import kotlinx.coroutines.tasks.await
 /**
  * Documentos que usa:
  * - `families/{familyId}/lists/{listId}`: `name` y `createdAt`
- * - `families/{familyId}/lists/{listId}/items/{itemId}`: `name`, `supermarket`, `quantity` y
- *   `checked`
+ * - `families/{familyId}/lists/{listId}/items/{itemId}`: `name`, `supermarket`, `brand`,
+ *   `category`, `quantity` y `checked`
  */
 class FirestoreShoppingListRepository(
     private val firestore: FirebaseFirestore,
@@ -74,6 +75,8 @@ class FirestoreShoppingListRepository(
                     mapOf(
                         "name" to item.name,
                         "supermarket" to item.supermarket,
+                        "brand" to item.brand,
+                        "category" to item.category.name,
                         "quantity" to item.quantity,
                         "checked" to item.isChecked,
                     ),
@@ -125,6 +128,8 @@ class FirestoreShoppingListRepository(
         id = id,
         name = getString("name").orEmpty(),
         supermarket = getString("supermarket"),
+        brand = getString("brand"),
+        category = ProductCategory.fromName(getString("category")),
         // Dos móviles restando a la vez podrían dejarla por debajo de 1.
         quantity = (getLong("quantity") ?: 1L).coerceAtLeast(1L).toInt(),
         isChecked = getBoolean("checked") ?: false,

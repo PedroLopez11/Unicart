@@ -1,5 +1,6 @@
 package com.familia.listacompra.ui.lists
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,10 +43,12 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.familia.listacompra.R
+import com.familia.listacompra.data.model.ProductCategory
 import com.familia.listacompra.data.model.ShoppingItem
 import com.familia.listacompra.ui.components.CenteredMessage
 import com.familia.listacompra.ui.components.ErrorSnackbarEffect
 import com.familia.listacompra.ui.components.LoadingBox
+import com.familia.listacompra.ui.components.labelRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -188,19 +191,35 @@ private fun ItemRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(checked = item.isChecked, onCheckedChange = null)
-        Text(
-            text = item.name,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (item.isChecked) {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
-            textDecoration = if (item.isChecked) TextDecoration.LineThrough else null,
+        Column(
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 12.dp),
-        )
+        ) {
+            Text(
+                text = item.name,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (item.isChecked) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+                textDecoration = if (item.isChecked) TextDecoration.LineThrough else null,
+            )
+            // «Otros» no ayuda a encontrar el producto, así que no se muestra.
+            val details = listOfNotNull(
+                item.brand,
+                item.category.takeIf { it != ProductCategory.OTHER }
+                    ?.let { stringResource(it.labelRes) },
+            )
+            if (details.isNotEmpty()) {
+                Text(
+                    text = details.joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         quantity()
         IconButton(onClick = { onDelete(item) }) {
             Icon(

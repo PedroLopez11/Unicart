@@ -39,14 +39,17 @@ class ProductsViewModel(
     }.stateIn(viewModelScope, WhileUiSubscribed, ProductsUiState())
 
     /** Crea un producto, o modifica [editing] si se indica. No permite repetidos. */
-    fun saveProduct(editing: Product?, name: String, supermarket: String) {
+    fun saveProduct(editing: Product?, form: ProductForm) {
         val products = uiState.value.products
         // Sin contar el que se edita, para poder corregir cómo se escribió su supermercado.
         val knownSupermarkets = Supermarkets.suggestions(products.filter { it.id != editing?.id })
         val product = Product(
             id = editing?.id ?: UUID.randomUUID().toString(),
-            name = name.trim(),
-            supermarket = Supermarkets.resolve(supermarket, knownSupermarkets),
+            name = form.name.trim(),
+            supermarket = Supermarkets.resolve(form.supermarket, knownSupermarkets),
+            brand = form.brand.trim().ifEmpty { null },
+            category = form.category,
+            barcode = form.barcode.trim().ifEmpty { null },
         )
         if (products.any { it.id != product.id && it.isSameAs(product) }) {
             errors.value = AppError.DUPLICATE_PRODUCT
