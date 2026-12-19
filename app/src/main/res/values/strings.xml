@@ -50,6 +50,14 @@
     <string name="tab_lists">Listas</string>
     <string name="tab_products">Productos</string>
     <string name="tab_family">Familia</string>
+    <string name="tab_profile">Perfil</string>
+
+    <!-- Perfil -->
+    <string name="profile_family">Familia %1$s</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
 
     <!-- Listas -->
     <string name="new_list">Nueva lista</string>

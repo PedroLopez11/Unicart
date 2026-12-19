@@ -1,6 +1,5 @@
 package com.familia.listacompra.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -30,9 +29,9 @@ private val DarkColors = darkColorScheme(
 )
 
 @Composable
-fun ListaCompraTheme(content: @Composable () -> Unit) {
+fun ListaCompraTheme(isDark: Boolean, content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
+        colorScheme = if (isDark) DarkColors else LightColors,
         content = content,
     )
 }

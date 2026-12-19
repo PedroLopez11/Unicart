@@ -1,0 +1,170 @@
+package com.familia.listacompra.ui.navigation
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.familia.listacompra.R
+import com.familia.listacompra.ui.auth.LoginScreen
+import com.familia.listacompra.ui.auth.RegisterScreen
+import com.familia.listacompra.ui.family.FamilyScreen
+import com.familia.listacompra.ui.family.FamilySetupScreen
+import com.familia.listacompra.ui.family.FamilySetupViewModel
+import com.familia.listacompra.ui.family.FamilyViewModel
+import com.familia.listacompra.ui.lists.ListsScreen
+import com.familia.listacompra.ui.lists.ListsViewModel
+import com.familia.listacompra.ui.lists.ShoppingListScreen
+import com.familia.listacompra.ui.lists.ShoppingListViewModel
+import com.familia.listacompra.ui.products.ProductsScreen
+import com.familia.listacompra.ui.products.ProductsViewModel
+import com.familia.listacompra.ui.profile.ProfileScreen
+import com.familia.listacompra.ui.profile.ProfileViewModel
+import com.familia.listacompra.ui.session.SessionViewModel
+import com.familia.listacompra.ui.session.StartScreen
+
+/** Navegación de toda la app: una única pila de pantallas que sigue el estado de la sesión. */
+@Composable
+fun NavigationWrapper(sessionViewModel: SessionViewModel = hiltViewModel()) {
+    val session by sessionViewModel.state.collectAsStateWithLifecycle()
+    val backStack = rememberNavBackStack(Start)
+
+    LaunchedEffect(session) { backStack.followSession(session) }
+
+    Scaffold(
+        bottomBar = { BottomBar(backStack, onOpenTab = { backStack.openTab(it) }) },
+        // Cada pantalla respeta ya las barras del sistema.
+        contentWindowInsets = WindowInsets(),
+    ) { padding ->
+        NavDisplay(
+            backStack = backStack,
+            modifier = Modifier
+                .padding(padding)
+                .consumeWindowInsets(padding),
+            onBack = { backStack.removeLastOrNull() },
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                // Cada pantalla tiene su ViewModel, que se destruye al sacarla de la pila.
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+            entryProvider = entryProvider {
+                entry<Start> {
+                    StartScreen(
+                        session = session,
+                        onRetry = sessionViewModel::retry,
+                        onSignOut = sessionViewModel::signOut,
+                    )
+                }
+                entry<Login> {
+                    LoginScreen(onGoToRegister = { email -> backStack.open(Register(email)) })
+                }
+                entry<Register> { screen ->
+                    RegisterScreen(
+                        initialEmail = screen.email,
+                        onGoToLogin = { backStack.popToRoot() },
+                    )
+                }
+                entry<FamilySetup> { screen ->
+                    FamilySetupScreen(
+                        viewModel = hiltViewModel<FamilySetupViewModel, FamilySetupViewModel.Factory> {
+                            it.create(screen.userId)
+                        },
+                        onSignOut = sessionViewModel::signOut,
+                    )
+                }
+                entry<Lists> { screen ->
+                    ListsScreen(
+                        viewModel = hiltViewModel<ListsViewModel, ListsViewModel.Factory> {
+                            it.create(screen.familyId)
+                        },
+                        onOpenList = { backStack.open(ListDetail(screen.familyId, it)) },
+                    )
+                }
+                entry<ListDetail> { screen ->
+                    ShoppingListScreen(
+                        viewModel = hiltViewModel<ShoppingListViewModel, ShoppingListViewModel.Factory> {
+                            it.create(screen.familyId, screen.listId)
+                        },
+                        onBack = { backStack.popToRoot() },
+                    )
+                }
+                entry<Products> { screen ->
+                    ProductsScreen(
+                        hiltViewModel<ProductsViewModel, ProductsViewModel.Factory> {
+                            it.create(screen.familyId)
+                        },
+                    )
+                }
+                entry<FamilyMembers> { screen ->
+                    FamilyScreen(
+                        viewModel = hiltViewModel<FamilyViewModel, FamilyViewModel.Factory> {
+                            it.create(screen.familyId, screen.userId)
+                        },
+                        userId = screen.userId,
+                    )
+                }
+                entry<Profile> { screen ->
+                    ProfileScreen(
+                        viewModel = hiltViewModel<ProfileViewModel, ProfileViewModel.Factory> {
+                            it.create(screen.userId, screen.familyId)
+                        },
+                        onSignOut = sessionViewModel::signOut,
+                    )
+                }
+            },
+        )
+    }
+}
+
+private enum class Tab(
+    @param:StringRes val label: Int,
+    val icon: ImageVector,
+    val screen: (home: Lists) -> NavKey,
+) {
+    LISTS(R.string.tab_lists, Icons.AutoMirrored.Filled.List, { it }),
+    PRODUCTS(R.string.tab_products, Icons.Default.ShoppingCart, { Products(it.familyId) }),
+    FAMILY(R.string.tab_family, Icons.Default.Home, { FamilyMembers(it.userId, it.familyId) }),
+    PROFILE(R.string.tab_profile, Icons.Default.AccountCircle, { Profile(it.userId, it.familyId) }),
+}
+
+/** Pestañas para quien ya tiene familia. Dentro de una lista se ocultan para dejar más espacio. */
+@Composable
+private fun BottomBar(backStack: List<NavKey>, onOpenTab: (NavKey) -> Unit) {
+    val home = backStack.first() as? Lists ?: return
+    val current = backStack.last()
+    if (current is ListDetail) return
+    NavigationBar {
+        Tab.entries.forEach { tab ->
+            val screen = tab.screen(home)
+            NavigationBarItem(
+                selected = current == screen,
+                onClick = { onOpenTab(screen) },
+                icon = { Icon(tab.icon, contentDescription = null) },
+                label = { Text(stringResource(tab.label)) },
+            )
+        }
+    }
+}

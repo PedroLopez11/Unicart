@@ -1,5 +1,9 @@
 package com.familia.listacompra.di
 
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStore
 import com.familia.listacompra.data.firebase.FirebaseAuthRepository
 import com.familia.listacompra.data.firebase.FirestoreFamilyRepository
 import com.familia.listacompra.data.firebase.FirestoreProductRepository
@@ -7,14 +11,19 @@ import com.familia.listacompra.data.firebase.FirestoreShoppingListRepository
 import com.familia.listacompra.data.repository.AuthRepository
 import com.familia.listacompra.data.repository.FamilyRepository
 import com.familia.listacompra.data.repository.ProductRepository
+import com.familia.listacompra.data.repository.SettingsRepository
 import com.familia.listacompra.data.repository.ShoppingListRepository
+import com.familia.listacompra.data.settings.DataStoreSettingsRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+
+private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore("settings")
 
 /**
  * Indica a Hilt cómo crear lo que necesitan los ViewModels. Estos piden las interfaces, así que
@@ -52,4 +61,9 @@ object AppModule {
     @Singleton
     fun provideShoppingListRepository(firestore: FirebaseFirestore): ShoppingListRepository =
         FirestoreShoppingListRepository(firestore)
+
+    @Provides
+    @Singleton
+    fun provideSettingsRepository(@ApplicationContext context: Context): SettingsRepository =
+        DataStoreSettingsRepository(context.settingsDataStore)
 }

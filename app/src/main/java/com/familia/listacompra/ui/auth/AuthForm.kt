@@ -2,6 +2,7 @@ package com.familia.listacompra.ui.auth
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,33 +14,35 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.familia.listacompra.R
 import com.familia.listacompra.ui.components.messageRes
 
+/**
+ * Parte común de las pantallas de acceso y registro.
+ *
+ * @param title nombre de la pantalla y texto del botón principal.
+ * @param passwordHint ayuda bajo la contraseña, o null para no mostrar ninguna.
+ * @param otherActions botones que se añaden debajo del principal.
+ */
 @Composable
-fun AuthScreen(viewModel: AuthViewModel = hiltViewModel()) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var isRegistering by rememberSaveable { mutableStateOf(false) }
-    var email by rememberSaveable { mutableStateOf("") }
-    // Con remember, para que la contraseña no acabe en el estado guardado por el sistema.
-    var password by remember { mutableStateOf("") }
-    val actionLabel = stringResource(if (isRegistering) R.string.register else R.string.sign_in)
-
+internal fun AuthForm(
+    title: String,
+    uiState: AuthUiState,
+    email: String,
+    onEmailChange: (String) -> Unit,
+    password: String,
+    onPasswordChange: (String) -> Unit,
+    onSubmit: () -> Unit,
+    passwordHint: String? = null,
+    otherActions: @Composable ColumnScope.() -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -54,16 +57,13 @@ fun AuthScreen(viewModel: AuthViewModel = hiltViewModel()) {
             style = MaterialTheme.typography.headlineMedium,
         )
         Text(
-            text = actionLabel,
+            text = title,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         OutlinedTextField(
             value = email,
-            onValueChange = {
-                email = it
-                viewModel.clearMessages()
-            },
+            onValueChange = onEmailChange,
             label = { Text(stringResource(R.string.email)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -71,16 +71,9 @@ fun AuthScreen(viewModel: AuthViewModel = hiltViewModel()) {
         )
         OutlinedTextField(
             value = password,
-            onValueChange = {
-                password = it
-                viewModel.clearMessages()
-            },
+            onValueChange = onPasswordChange,
             label = { Text(stringResource(R.string.password)) },
-            supportingText = if (isRegistering) {
-                { Text(stringResource(R.string.password_hint)) }
-            } else {
-                null
-            },
+            supportingText = passwordHint?.let { { Text(it) } },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -93,34 +86,10 @@ fun AuthScreen(viewModel: AuthViewModel = hiltViewModel()) {
             Text(stringResource(R.string.reset_email_sent))
         }
         Button(
-            onClick = {
-                if (isRegistering) {
-                    viewModel.register(email, password)
-                } else {
-                    viewModel.signIn(email, password)
-                }
-            },
+            onClick = onSubmit,
             enabled = !uiState.isLoading && email.isNotBlank() && password.isNotEmpty(),
             modifier = Modifier.fillMaxWidth(),
-        ) { Text(actionLabel) }
-        TextButton(
-            onClick = {
-                isRegistering = !isRegistering
-                viewModel.clearMessages()
-            },
-            enabled = !uiState.isLoading,
-        ) {
-            Text(
-                stringResource(
-                    if (isRegistering) R.string.go_to_sign_in else R.string.go_to_register,
-                ),
-            )
-        }
-        if (!isRegistering) {
-            TextButton(
-                onClick = { viewModel.sendPasswordReset(email) },
-                enabled = !uiState.isLoading && email.isNotBlank(),
-            ) { Text(stringResource(R.string.forgot_password)) }
-        }
+        ) { Text(title) }
+        otherActions()
     }
 }

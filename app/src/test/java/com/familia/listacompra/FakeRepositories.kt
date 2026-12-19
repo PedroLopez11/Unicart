@@ -7,10 +7,12 @@ import com.familia.listacompra.data.model.FamilyMember
 import com.familia.listacompra.data.model.Product
 import com.familia.listacompra.data.model.ShoppingItem
 import com.familia.listacompra.data.model.ShoppingList
+import com.familia.listacompra.data.model.ThemeMode
 import com.familia.listacompra.data.model.User
 import com.familia.listacompra.data.repository.AuthRepository
 import com.familia.listacompra.data.repository.FamilyRepository
 import com.familia.listacompra.data.repository.ProductRepository
+import com.familia.listacompra.data.repository.SettingsRepository
 import com.familia.listacompra.data.repository.ShoppingListRepository
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
@@ -73,6 +75,14 @@ class FakeFamilyRepository : FamilyRepository {
 
     companion object {
         const val INVITE_CODE = "ABCD2345"
+    }
+}
+
+class FakeSettingsRepository : SettingsRepository {
+    override val themeMode = MutableStateFlow(ThemeMode.SYSTEM)
+
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        themeMode.value = mode
     }
 }
 
