@@ -5,6 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.familia.listacompra.data.AppError
 import com.familia.listacompra.data.AppException
 import com.familia.listacompra.data.repository.FamilyRepository
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,8 +20,9 @@ data class FamilySetupUiState(
 )
 
 /** Crear una familia o unirse a una existente. Después, SessionViewModel cambia de pantalla. */
-class FamilySetupViewModel(
-    private val userId: String,
+@HiltViewModel(assistedFactory = FamilySetupViewModel.Factory::class)
+class FamilySetupViewModel @AssistedInject constructor(
+    @Assisted private val userId: String,
     private val familyRepository: FamilyRepository,
 ) : ViewModel() {
 
@@ -47,5 +52,10 @@ class FamilySetupViewModel(
                 FamilySetupUiState(error = e.error)
             }
         }
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(userId: String): FamilySetupViewModel
     }
 }

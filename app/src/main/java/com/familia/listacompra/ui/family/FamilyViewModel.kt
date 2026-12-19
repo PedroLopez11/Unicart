@@ -8,6 +8,10 @@ import com.familia.listacompra.data.repository.FamilyRepository
 import com.familia.listacompra.ui.WhileUiSubscribed
 import com.familia.listacompra.ui.launchReportingErrors
 import com.familia.listacompra.ui.reportingErrors
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -20,9 +24,10 @@ data class FamilyUiState(
 )
 
 /** Miembros y código de invitación de la familia. */
-class FamilyViewModel(
-    private val familyId: String,
-    private val userId: String,
+@HiltViewModel(assistedFactory = FamilyViewModel.Factory::class)
+class FamilyViewModel @AssistedInject constructor(
+    @Assisted("familyId") private val familyId: String,
+    @Assisted("userId") private val userId: String,
     private val familyRepository: FamilyRepository,
 ) : ViewModel() {
 
@@ -41,5 +46,13 @@ class FamilyViewModel(
 
     fun onErrorShown() {
         errors.value = null
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            @Assisted("familyId") familyId: String,
+            @Assisted("userId") userId: String,
+        ): FamilyViewModel
     }
 }

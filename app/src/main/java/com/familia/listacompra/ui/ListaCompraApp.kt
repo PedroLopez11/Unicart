@@ -10,12 +10,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.familia.listacompra.R
-import com.familia.listacompra.data.AppContainer
 import com.familia.listacompra.ui.auth.AuthScreen
-import com.familia.listacompra.ui.auth.AuthViewModel
 import com.familia.listacompra.ui.components.CenteredMessage
 import com.familia.listacompra.ui.components.LoadingBox
 import com.familia.listacompra.ui.components.messageRes
@@ -24,42 +22,36 @@ import com.familia.listacompra.ui.family.FamilySetupViewModel
 import com.familia.listacompra.ui.session.SessionState
 import com.familia.listacompra.ui.session.SessionViewModel
 
-/** Raíz de la interfaz. [container] es null si Firebase aún no está configurado. */
+/** Raíz de la interfaz. Sin Firebase configurado solo explica cómo activarlo. */
 @Composable
-fun ListaCompraApp(container: AppContainer?) {
+fun ListaCompraApp(isFirebaseConfigured: Boolean) {
     Surface {
-        if (container == null) {
+        if (!isFirebaseConfigured) {
             CenteredMessage(
                 title = stringResource(R.string.not_configured_title),
                 text = stringResource(R.string.not_configured_text),
             )
         } else {
-            SessionContent(container)
+            SessionContent()
         }
     }
 }
 
 @Composable
-private fun SessionContent(container: AppContainer) {
-    val sessionViewModel = viewModel {
-        SessionViewModel(container.authRepository, container.familyRepository)
-    }
+private fun SessionContent(sessionViewModel: SessionViewModel = hiltViewModel()) {
     val session by sessionViewModel.state.collectAsStateWithLifecycle()
 
     when (val current = session) {
         SessionState.Loading -> LoadingBox()
-        SessionState.SignedOut -> AuthScreen(
-            viewModel { AuthViewModel(container.authRepository) },
-        )
+        SessionState.SignedOut -> AuthScreen()
         is SessionState.NoFamily -> FamilySetupScreen(
-            viewModel = viewModel(key = "setup-${current.user.id}") {
-                FamilySetupViewModel(current.user.id, container.familyRepository)
-            },
+            viewModel = hiltViewModel<FamilySetupViewModel, FamilySetupViewModel.Factory>(
+                key = "setup-${current.user.id}",
+            ) { it.create(current.user.id) },
             onSignOut = sessionViewModel::signOut,
         )
         is SessionState.Ready -> key(current.user.id, current.familyId) {
             MainNavigation(
-                container = container,
                 userId = current.user.id,
                 familyId = current.familyId,
                 onSignOut = sessionViewModel::signOut,

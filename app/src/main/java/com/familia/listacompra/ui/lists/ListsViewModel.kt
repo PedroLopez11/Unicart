@@ -8,6 +8,10 @@ import com.familia.listacompra.data.repository.ShoppingListRepository
 import com.familia.listacompra.ui.WhileUiSubscribed
 import com.familia.listacompra.ui.launchReportingErrors
 import com.familia.listacompra.ui.reportingErrors
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -20,8 +24,9 @@ data class ListsUiState(
 )
 
 /** Todas las listas de la familia. */
-class ListsViewModel(
-    private val familyId: String,
+@HiltViewModel(assistedFactory = ListsViewModel.Factory::class)
+class ListsViewModel @AssistedInject constructor(
+    @Assisted private val familyId: String,
     private val listRepository: ShoppingListRepository,
 ) : ViewModel() {
 
@@ -48,5 +53,10 @@ class ListsViewModel(
 
     fun onErrorShown() {
         errors.value = null
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(familyId: String): ListsViewModel
     }
 }

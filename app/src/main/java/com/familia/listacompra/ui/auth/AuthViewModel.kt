@@ -5,10 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.familia.listacompra.data.AppError
 import com.familia.listacompra.data.AppException
 import com.familia.listacompra.data.repository.AuthRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 data class AuthUiState(
     val isLoading: Boolean = false,
@@ -17,7 +19,10 @@ data class AuthUiState(
 )
 
 /** Inicio de sesión y registro. Al terminar bien, SessionViewModel cambia de pantalla. */
-class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
+@HiltViewModel
+class AuthViewModel @Inject constructor(
+    private val authRepository: AuthRepository,
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()

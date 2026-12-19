@@ -18,7 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -26,7 +26,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.familia.listacompra.R
-import com.familia.listacompra.data.AppContainer
 import com.familia.listacompra.ui.family.FamilyScreen
 import com.familia.listacompra.ui.family.FamilyViewModel
 import com.familia.listacompra.ui.lists.ListsScreen
@@ -52,7 +51,6 @@ private enum class Tab(
 /** Pantallas disponibles para quien ya tiene familia, con la barra inferior de pestañas. */
 @Composable
 fun MainNavigation(
-    container: AppContainer,
     userId: String,
     familyId: String,
     onSignOut: () -> Unit,
@@ -72,8 +70,8 @@ fun MainNavigation(
         ) {
             composable(Tab.LISTS.route) {
                 ListsScreen(
-                    viewModel = viewModel {
-                        ListsViewModel(familyId, container.shoppingListRepository)
+                    viewModel = hiltViewModel<ListsViewModel, ListsViewModel.Factory> {
+                        it.create(familyId)
                     },
                     onOpenList = { navController.navigate("list/$it") },
                 )
@@ -81,26 +79,23 @@ fun MainNavigation(
             composable(LIST_ROUTE) { entry ->
                 val listId = requireNotNull(entry.arguments?.getString(LIST_ID))
                 ShoppingListScreen(
-                    viewModel = viewModel {
-                        ShoppingListViewModel(
-                            familyId = familyId,
-                            listId = listId,
-                            listRepository = container.shoppingListRepository,
-                            productRepository = container.productRepository,
-                        )
+                    viewModel = hiltViewModel<ShoppingListViewModel, ShoppingListViewModel.Factory> {
+                        it.create(familyId, listId)
                     },
                     onBack = { navController.popBackStack(Tab.LISTS.route, inclusive = false) },
                 )
             }
             composable(Tab.PRODUCTS.route) {
                 ProductsScreen(
-                    viewModel { ProductsViewModel(familyId, container.productRepository) },
+                    hiltViewModel<ProductsViewModel, ProductsViewModel.Factory> {
+                        it.create(familyId)
+                    },
                 )
             }
             composable(Tab.FAMILY.route) {
                 FamilyScreen(
-                    viewModel = viewModel {
-                        FamilyViewModel(familyId, userId, container.familyRepository)
+                    viewModel = hiltViewModel<FamilyViewModel, FamilyViewModel.Factory> {
+                        it.create(familyId, userId)
                     },
                     userId = userId,
                     onSignOut = onSignOut,

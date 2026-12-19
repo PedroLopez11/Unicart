@@ -9,6 +9,10 @@ import com.familia.listacompra.data.repository.ProductRepository
 import com.familia.listacompra.ui.WhileUiSubscribed
 import com.familia.listacompra.ui.launchReportingErrors
 import com.familia.listacompra.ui.reportingErrors
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -24,8 +28,9 @@ data class ProductsUiState(
 }
 
 /** Catálogo de productos guardados de la familia. */
-class ProductsViewModel(
-    private val familyId: String,
+@HiltViewModel(assistedFactory = ProductsViewModel.Factory::class)
+class ProductsViewModel @AssistedInject constructor(
+    @Assisted private val familyId: String,
     private val productRepository: ProductRepository,
 ) : ViewModel() {
 
@@ -64,5 +69,10 @@ class ProductsViewModel(
 
     fun onErrorShown() {
         errors.value = null
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(familyId: String): ProductsViewModel
     }
 }

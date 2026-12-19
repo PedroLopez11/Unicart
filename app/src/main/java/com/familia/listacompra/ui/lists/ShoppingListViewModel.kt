@@ -12,6 +12,10 @@ import com.familia.listacompra.data.repository.ShoppingListRepository
 import com.familia.listacompra.ui.WhileUiSubscribed
 import com.familia.listacompra.ui.launchReportingErrors
 import com.familia.listacompra.ui.reportingErrors
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -45,9 +49,10 @@ data class ShoppingListUiState(
 }
 
 /** Contenido de una lista y los productos guardados que se le pueden añadir. */
-class ShoppingListViewModel(
-    private val familyId: String,
-    private val listId: String,
+@HiltViewModel(assistedFactory = ShoppingListViewModel.Factory::class)
+class ShoppingListViewModel @AssistedInject constructor(
+    @Assisted("familyId") private val familyId: String,
+    @Assisted("listId") private val listId: String,
     private val listRepository: ShoppingListRepository,
     private val productRepository: ProductRepository,
 ) : ViewModel() {
@@ -155,4 +160,12 @@ class ShoppingListViewModel(
         brand = brand,
         category = category,
     )
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            @Assisted("familyId") familyId: String,
+            @Assisted("listId") listId: String,
+        ): ShoppingListViewModel
+    }
 }

@@ -8,6 +8,7 @@ import com.familia.listacompra.data.repository.AuthRepository
 import com.familia.listacompra.data.repository.FamilyRepository
 import com.familia.listacompra.data.toAppError
 import com.familia.listacompra.ui.WhileUiSubscribed
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import javax.inject.Inject
 
 sealed interface SessionState {
     data object Loading : SessionState
@@ -30,7 +32,8 @@ sealed interface SessionState {
 
 /** Decide qué parte de la app corresponde mostrar según la sesión y la familia del usuario. */
 @OptIn(ExperimentalCoroutinesApi::class)
-class SessionViewModel(
+@HiltViewModel
+class SessionViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val familyRepository: FamilyRepository,
 ) : ViewModel() {
