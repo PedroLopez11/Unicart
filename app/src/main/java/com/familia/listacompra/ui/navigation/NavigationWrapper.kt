@@ -43,6 +43,8 @@ import com.familia.listacompra.ui.products.ProductsScreen
 import com.familia.listacompra.ui.products.ProductsViewModel
 import com.familia.listacompra.ui.profile.ProfileScreen
 import com.familia.listacompra.ui.profile.ProfileViewModel
+import com.familia.listacompra.ui.scanner.ScannerScreen
+import com.familia.listacompra.ui.scanner.ScannerViewModel
 import com.familia.listacompra.ui.session.SessionViewModel
 import com.familia.listacompra.ui.session.StartScreen
 
@@ -113,9 +115,18 @@ fun NavigationWrapper(sessionViewModel: SessionViewModel = hiltViewModel()) {
                 }
                 entry<Products> { screen ->
                     ProductsScreen(
-                        hiltViewModel<ProductsViewModel, ProductsViewModel.Factory> {
+                        viewModel = hiltViewModel<ProductsViewModel, ProductsViewModel.Factory> {
                             it.create(screen.familyId)
                         },
+                        onOpenScanner = { backStack.open(Scanner(screen.familyId)) },
+                    )
+                }
+                entry<Scanner> { screen ->
+                    ScannerScreen(
+                        viewModel = hiltViewModel<ScannerViewModel, ScannerViewModel.Factory> {
+                            it.create(screen.familyId)
+                        },
+                        onBack = { backStack.remove(screen) },
                     )
                 }
                 entry<FamilyMembers> { screen ->
@@ -150,12 +161,12 @@ private enum class Tab(
     PROFILE(R.string.tab_profile, Icons.Default.AccountCircle, { Profile(it.userId, it.familyId) }),
 }
 
-/** Pestañas para quien ya tiene familia. Dentro de una lista se ocultan para dejar más espacio. */
+/** Pestañas para quien ya tiene familia. Dentro de una lista y en el escáner se ocultan para dejar más espacio. */
 @Composable
 private fun BottomBar(backStack: List<NavKey>, onOpenTab: (NavKey) -> Unit) {
     val home = backStack.first() as? Lists ?: return
     val current = backStack.last()
-    if (current is ListDetail) return
+    if (current is ListDetail || current is Scanner) return
     NavigationBar {
         Tab.entries.forEach { tab ->
             val screen = tab.screen(home)

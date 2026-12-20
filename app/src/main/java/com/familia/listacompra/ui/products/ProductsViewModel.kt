@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.familia.listacompra.data.AppError
 import com.familia.listacompra.data.model.Product
+import com.familia.listacompra.data.model.ProductForm
 import com.familia.listacompra.data.model.Supermarkets
+import com.familia.listacompra.data.model.toProduct
 import com.familia.listacompra.data.repository.ProductRepository
 import com.familia.listacompra.ui.WhileUiSubscribed
 import com.familia.listacompra.ui.launchReportingErrors
@@ -48,13 +50,9 @@ class ProductsViewModel @AssistedInject constructor(
         val products = uiState.value.products
         // Sin contar el que se edita, para poder corregir cómo se escribió su supermercado.
         val knownSupermarkets = Supermarkets.suggestions(products.filter { it.id != editing?.id })
-        val product = Product(
+        val product = form.toProduct(
             id = editing?.id ?: UUID.randomUUID().toString(),
-            name = form.name.trim(),
-            supermarket = Supermarkets.resolve(form.supermarket, knownSupermarkets),
-            brand = form.brand.trim().ifEmpty { null },
-            category = form.category,
-            barcode = form.barcode.trim().ifEmpty { null },
+            knownSupermarkets = knownSupermarkets,
         )
         if (products.any { it.id != product.id && it.isSameAs(product) }) {
             errors.value = AppError.DUPLICATE_PRODUCT

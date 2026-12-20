@@ -31,7 +31,7 @@ import com.familia.listacompra.data.model.ShoppingItem
 import com.familia.listacompra.ui.components.ProductDialog
 import com.familia.listacompra.ui.components.ProductSearchField
 import com.familia.listacompra.ui.components.matching
-import com.familia.listacompra.ui.products.ProductForm
+import com.familia.listacompra.data.model.ProductForm
 
 /**
  * Panel para añadir productos a la lista: se elige entre los guardados o se crea uno nuevo. Queda

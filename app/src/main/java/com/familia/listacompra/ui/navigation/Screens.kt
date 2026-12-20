@@ -30,6 +30,10 @@ data class ListDetail(val familyId: String, val listId: String) : NavKey
 @Serializable
 data class Products(val familyId: String) : NavKey
 
+/** Lector de códigos de barras con la cámara. */
+@Serializable
+data class Scanner(val familyId: String) : NavKey
+
 @Serializable
 data class FamilyMembers(val userId: String, val familyId: String) : NavKey
 

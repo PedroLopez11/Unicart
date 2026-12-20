@@ -34,7 +34,7 @@ import com.familia.listacompra.R
 import com.familia.listacompra.data.model.MAX_NAME_LENGTH
 import com.familia.listacompra.data.model.ProductCategory
 import com.familia.listacompra.data.model.normalized
-import com.familia.listacompra.ui.products.ProductForm
+import com.familia.listacompra.data.model.ProductForm
 
 /** Dígitos del código más largo, el GTIN-14; los habituales tienen 8, 12 o 13. */
 private const val MAX_BARCODE_LENGTH = 14
@@ -42,6 +42,7 @@ private const val MAX_BARCODE_LENGTH = 14
 /**
  * Formulario para crear o editar un producto.
  *
+ * @param message aviso que se muestra encima de los campos.
  * @param showDetails muestra también la marca, la categoría y el código de barras.
  * @param showSaveForLater muestra la casilla para decidir si se guarda en el catálogo; si está
  * oculta, `saveForLater` llega siempre como true.
@@ -53,6 +54,7 @@ fun ProductDialog(
     onConfirm: (form: ProductForm, saveForLater: Boolean) -> Unit,
     onDismiss: () -> Unit,
     initial: ProductForm = ProductForm(name = ""),
+    message: String? = null,
     showDetails: Boolean = true,
     showSaveForLater: Boolean = false,
 ) {
@@ -71,6 +73,7 @@ fun ProductDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (message != null) Text(message)
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(MAX_NAME_LENGTH) },

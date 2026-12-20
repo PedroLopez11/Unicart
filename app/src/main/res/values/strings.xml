@@ -92,6 +92,22 @@
     <string name="save_for_later">Guardar para otras listas</string>
     <string name="delete_product_confirm">Se borrará «%1$s» de los productos guardados. Seguirá en las listas que ya lo tienen.</string>
 
+    <!-- Escáner -->
+    <string name="scan_barcode">Escanear código de barras</string>
+    <string name="scanner_hint">Apunta con la cámara al código de barras</string>
+    <string name="scanner_permission_text">Unicart necesita la cámara para leer códigos de barras. No se guarda ninguna imagen.</string>
+    <string name="scanner_allow_camera">Permitir cámara</string>
+    <string name="scanner_permission_settings_text">El permiso de cámara está denegado. Puedes activarlo en los ajustes de la aplicación.</string>
+    <string name="scanner_open_settings">Abrir ajustes</string>
+    <string name="scanner_found">Datos de Open Food Facts. Revísalos antes de guardar.</string>
+    <string name="scanner_not_found">No hemos encontrado este código. Escribe tú los datos.</string>
+    <string name="scanner_lookup_failed">No se ha podido buscar el código. Escribe tú los datos o prueba más tarde.</string>
+    <string name="scanner_in_store_label">Es una etiqueta de la propia tienda y no identifica el producto. Escribe tú los datos.</string>
+    <string name="scanner_saved">Producto guardado</string>
+    <string name="scanner_discarded">No se ha guardado el producto.</string>
+    <string name="scanner_already_saved">Ya lo tenéis guardado</string>
+    <string name="scan_again">Escanear otro</string>
+
     <!-- Categorías -->
     <string name="category_fruit_and_vegetables">Frutas y verduras</string>
     <string name="category_meat">Carne y charcutería</string>

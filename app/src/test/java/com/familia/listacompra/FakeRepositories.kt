@@ -5,12 +5,14 @@ import com.familia.listacompra.data.AppException
 import com.familia.listacompra.data.model.Family
 import com.familia.listacompra.data.model.FamilyMember
 import com.familia.listacompra.data.model.Product
+import com.familia.listacompra.data.model.ProductForm
 import com.familia.listacompra.data.model.ShoppingItem
 import com.familia.listacompra.data.model.ShoppingList
 import com.familia.listacompra.data.model.ThemeMode
 import com.familia.listacompra.data.model.User
 import com.familia.listacompra.data.repository.AuthRepository
 import com.familia.listacompra.data.repository.FamilyRepository
+import com.familia.listacompra.data.repository.ProductLookupRepository
 import com.familia.listacompra.data.repository.ProductRepository
 import com.familia.listacompra.data.repository.SettingsRepository
 import com.familia.listacompra.data.repository.ShoppingListRepository
@@ -100,6 +102,19 @@ class FakeProductRepository(vararg initial: Product) : ProductRepository {
 
     override suspend fun deleteProduct(familyId: String, productId: String) {
         products.update { current -> current.filterNot { it.id == productId } }
+    }
+}
+
+/** Catálogo público con un solo resultado, que puede ser null (no encontrado) o un fallo. */
+class FakeProductLookupRepository : ProductLookupRepository {
+    var result: ProductForm? = null
+    var failure: AppError? = null
+    val requested = mutableListOf<String>()
+
+    override suspend fun findByBarcode(barcode: String): ProductForm? {
+        requested += barcode
+        failure?.let { throw AppException(it) }
+        return result
     }
 }
 

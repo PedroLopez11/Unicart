@@ -8,8 +8,10 @@ import com.familia.listacompra.data.firebase.FirebaseAuthRepository
 import com.familia.listacompra.data.firebase.FirestoreFamilyRepository
 import com.familia.listacompra.data.firebase.FirestoreProductRepository
 import com.familia.listacompra.data.firebase.FirestoreShoppingListRepository
+import com.familia.listacompra.data.openfoodfacts.OpenFoodFactsRepository
 import com.familia.listacompra.data.repository.AuthRepository
 import com.familia.listacompra.data.repository.FamilyRepository
+import com.familia.listacompra.data.repository.ProductLookupRepository
 import com.familia.listacompra.data.repository.ProductRepository
 import com.familia.listacompra.data.repository.SettingsRepository
 import com.familia.listacompra.data.repository.ShoppingListRepository
@@ -56,6 +58,10 @@ object AppModule {
     @Singleton
     fun provideProductRepository(firestore: FirebaseFirestore): ProductRepository =
         FirestoreProductRepository(firestore)
+
+    @Provides
+    @Singleton
+    fun provideProductLookupRepository(): ProductLookupRepository = OpenFoodFactsRepository()
 
     @Provides
     @Singleton

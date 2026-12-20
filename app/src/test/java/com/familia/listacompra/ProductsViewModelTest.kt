@@ -4,9 +4,9 @@ import com.familia.listacompra.data.AppError
 import com.familia.listacompra.data.model.Product
 import com.familia.listacompra.data.model.ProductCategory
 import com.familia.listacompra.ui.components.matching
-import com.familia.listacompra.ui.products.ProductForm
+import com.familia.listacompra.data.model.ProductForm
 import com.familia.listacompra.ui.products.ProductsViewModel
-import com.familia.listacompra.ui.products.toForm
+import com.familia.listacompra.data.model.toForm
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope

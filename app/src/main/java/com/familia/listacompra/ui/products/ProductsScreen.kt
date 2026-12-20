@@ -1,5 +1,6 @@
 package com.familia.listacompra.ui.products
 
+import android.content.pm.PackageManager
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,11 +28,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.familia.listacompra.R
 import com.familia.listacompra.data.model.Product
+import com.familia.listacompra.data.model.toForm
 import com.familia.listacompra.ui.components.CenteredMessage
 import com.familia.listacompra.ui.components.ConfirmDialog
 import com.familia.listacompra.ui.components.ErrorSnackbarEffect
@@ -43,9 +47,13 @@ import com.familia.listacompra.ui.components.matching
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProductsScreen(viewModel: ProductsViewModel) {
+fun ProductsScreen(viewModel: ProductsViewModel, onOpenScanner: () -> Unit) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val hasCamera = remember(context) {
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA)
+    }
     var query by rememberSaveable { mutableStateOf("") }
     var isCreating by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Product?>(null) }
@@ -54,7 +62,21 @@ fun ProductsScreen(viewModel: ProductsViewModel) {
     ErrorSnackbarEffect(uiState.error, snackbarHostState, viewModel::onErrorShown)
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.tab_products)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.tab_products)) },
+                actions = {
+                    if (hasCamera) {
+                        IconButton(onClick = onOpenScanner) {
+                            Icon(
+                                painterResource(R.drawable.ic_barcode_scanner),
+                                contentDescription = stringResource(R.string.scan_barcode),
+                            )
+                        }
+                    }
+                },
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(onClick = { isCreating = true }) {

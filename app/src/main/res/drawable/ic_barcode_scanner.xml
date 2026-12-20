@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Esquinas del visor -->
+    <path
+        android:pathData="M2,7V3H6M18,3H22V7M22,17V21H18M6,21H2V17"
+        android:strokeWidth="2"
+        android:strokeColor="#FF000000" />
+    <!-- Barras -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M5,7h2v10h-2zM8,7h1v10h-1zM11,7h2v10h-2zM14,7h1v10h-1zM17,7h2v10h-2z" />
+</vector>
