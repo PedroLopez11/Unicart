@@ -3,6 +3,8 @@ package com.familia.listacompra
 import androidx.navigation3.runtime.NavKey
 import com.familia.listacompra.data.AppError
 import com.familia.listacompra.data.model.User
+import com.familia.listacompra.notifications.NewsTarget
+import com.familia.listacompra.ui.navigation.FamilyMembers
 import com.familia.listacompra.ui.navigation.FamilySetup
 import com.familia.listacompra.ui.navigation.ListDetail
 import com.familia.listacompra.ui.navigation.Lists
@@ -13,6 +15,7 @@ import com.familia.listacompra.ui.navigation.Register
 import com.familia.listacompra.ui.navigation.Start
 import com.familia.listacompra.ui.navigation.followSession
 import com.familia.listacompra.ui.navigation.open
+import com.familia.listacompra.ui.navigation.openNews
 import com.familia.listacompra.ui.navigation.openTab
 import com.familia.listacompra.ui.session.SessionState
 import org.junit.Assert.assertEquals
@@ -78,6 +81,25 @@ class BackStackTest {
         stack.open(detail)
 
         assertEquals(listOf(home, detail), stack)
+    }
+
+    @Test
+    fun `una notificación abre su lista o los miembros sobre el inicio`() {
+        val session = SessionState.Ready(user, "family")
+        val stack = stackOf(home, Products("family"))
+
+        stack.openNews(NewsTarget("family", "list"), session)
+        assertEquals(listOf(home, detail), stack)
+        stack.openNews(NewsTarget("family", null), session)
+        assertEquals(listOf(home, FamilyMembers("ana", "family")), stack)
+    }
+
+    @Test
+    fun `una notificación de otra familia no abre nada`() {
+        val stack = stackOf(home)
+        stack.openNews(NewsTarget("other", "list"), SessionState.Ready(user, "family"))
+
+        assertEquals(listOf(home), stack)
     }
 
     @Test

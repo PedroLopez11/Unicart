@@ -56,10 +56,12 @@ data class Product(
         }
 }
 
+/** @property createdBy id de quien la creó, o null si es anterior a que se guardara. */
 data class ShoppingList(
     val id: String,
     val name: String,
     val createdAt: Date? = null,
+    val createdBy: String? = null,
 )
 
 /**

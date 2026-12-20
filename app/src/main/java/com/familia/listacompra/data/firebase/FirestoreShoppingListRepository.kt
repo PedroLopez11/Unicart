@@ -10,13 +10,14 @@ import com.google.firebase.firestore.DocumentSnapshot.ServerTimestampBehavior
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.Source
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 
 /**
  * Documentos que usa:
- * - `families/{familyId}/lists/{listId}`: `name` y `createdAt`
+ * - `families/{familyId}/lists/{listId}`: `name`, `createdAt` y `createdBy`
  * - `families/{familyId}/lists/{listId}/items/{itemId}`: `name`, `supermarket`, `brand`,
  *   `category`, `quantity` y `checked`
  */
@@ -36,14 +37,25 @@ class FirestoreShoppingListRepository(
             .snapshotFlow()
             .map { snapshot -> snapshot.documents.map { it.toShoppingList() } }
 
+    override suspend fun fetchLists(familyId: String): List<ShoppingList> = firebaseCall {
+        firestore.listsCollection(familyId).get(Source.SERVER).await()
+            .documents.map { it.toShoppingList() }
+    }
+
     override fun observeList(familyId: String, listId: String): Flow<ShoppingList?> =
         list(familyId, listId).snapshotFlow()
             .map { if (it.exists()) it.toShoppingList() else null }
 
-    override suspend fun createList(familyId: String, name: String) {
+    override suspend fun createList(familyId: String, name: String, userId: String) {
         firebaseCall {
             firestore.listsCollection(familyId).document()
-                .set(mapOf("name" to name, "createdAt" to FieldValue.serverTimestamp()))
+                .set(
+                    mapOf(
+                        "name" to name,
+                        "createdAt" to FieldValue.serverTimestamp(),
+                        "createdBy" to userId,
+                    ),
+                )
                 .await()
         }
     }
@@ -122,6 +134,7 @@ class FirestoreShoppingListRepository(
         name = getString("name").orEmpty(),
         // Hasta que el servidor confirma la creación, la fecha es la estimada por el móvil.
         createdAt = getDate("createdAt", ServerTimestampBehavior.ESTIMATE),
+        createdBy = getString("createdBy"),
     )
 
     private fun DocumentSnapshot.toShoppingItem() = ShoppingItem(

@@ -62,6 +62,11 @@ fun ProfileScreen(viewModel: ProfileViewModel, onSignOut: () -> Unit) {
             ) {
                 UserCard(uiState)
                 ThemeSelector(uiState.themeMode, viewModel::setThemeMode)
+                NotificationsSetting(
+                    enabled = uiState.notificationsEnabled,
+                    onEnabledChange = viewModel::setNotificationsEnabled,
+                    onCheckNow = viewModel::checkNewsNow,
+                )
                 OutlinedButton(onClick = onSignOut, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.sign_out))
                 }

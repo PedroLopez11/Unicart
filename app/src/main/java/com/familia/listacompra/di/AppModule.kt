@@ -11,11 +11,15 @@ import com.familia.listacompra.data.firebase.FirestoreShoppingListRepository
 import com.familia.listacompra.data.openfoodfacts.OpenFoodFactsRepository
 import com.familia.listacompra.data.repository.AuthRepository
 import com.familia.listacompra.data.repository.FamilyRepository
+import com.familia.listacompra.data.repository.FamilySnapshotRepository
 import com.familia.listacompra.data.repository.ProductLookupRepository
 import com.familia.listacompra.data.repository.ProductRepository
 import com.familia.listacompra.data.repository.SettingsRepository
 import com.familia.listacompra.data.repository.ShoppingListRepository
+import com.familia.listacompra.data.settings.DataStoreFamilySnapshotRepository
 import com.familia.listacompra.data.settings.DataStoreSettingsRepository
+import com.familia.listacompra.notifications.FamilyNewsScheduler
+import com.familia.listacompra.notifications.WorkManagerNewsScheduler
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import dagger.Module
@@ -72,4 +76,15 @@ object AppModule {
     @Singleton
     fun provideSettingsRepository(@ApplicationContext context: Context): SettingsRepository =
         DataStoreSettingsRepository(context.settingsDataStore)
+
+    @Provides
+    @Singleton
+    fun provideFamilySnapshotRepository(
+        @ApplicationContext context: Context,
+    ): FamilySnapshotRepository = DataStoreFamilySnapshotRepository(context.settingsDataStore)
+
+    @Provides
+    @Singleton
+    fun provideFamilyNewsScheduler(@ApplicationContext context: Context): FamilyNewsScheduler =
+        WorkManagerNewsScheduler(context)
 }

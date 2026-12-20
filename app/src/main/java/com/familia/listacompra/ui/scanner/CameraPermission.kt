@@ -73,7 +73,7 @@ fun RequireCameraPermission(modifier: Modifier = Modifier, content: @Composable 
         isGranted -> content()
         isBlocked -> PermissionMessage(
             text = stringResource(R.string.scanner_permission_settings_text),
-            buttonLabel = stringResource(R.string.scanner_open_settings),
+            buttonLabel = stringResource(R.string.open_settings),
             onClick = { context.openAppSettings() },
             modifier = modifier,
         )

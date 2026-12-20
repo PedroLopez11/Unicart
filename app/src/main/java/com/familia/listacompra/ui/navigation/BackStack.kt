@@ -1,6 +1,7 @@
 package com.familia.listacompra.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
+import com.familia.listacompra.notifications.NewsTarget
 import com.familia.listacompra.ui.session.SessionState
 
 // Operaciones sobre la pila de pantallas. La última es la que se ve.
@@ -35,6 +36,15 @@ internal fun MutableList<NavKey>.openTab(screen: NavKey) {
     if (last() == screen) return
     popToRoot()
     open(screen)
+}
+
+/** Abre lo que anuncia una notificación, salvo que sea de una familia que ya no es la actual. */
+internal fun MutableList<NavKey>.openNews(target: NewsTarget, session: SessionState.Ready) {
+    if (target.familyId != session.familyId) return
+    openTab(
+        if (target.listId != null) ListDetail(target.familyId, target.listId)
+        else FamilyMembers(session.user.id, target.familyId),
+    )
 }
 
 /** Vuelve a la primera pantalla. La pila nunca queda vacía. */

@@ -29,6 +29,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.familia.listacompra.R
+import com.familia.listacompra.notifications.NewsTarget
 import com.familia.listacompra.ui.auth.LoginScreen
 import com.familia.listacompra.ui.auth.RegisterScreen
 import com.familia.listacompra.ui.family.FamilyScreen
@@ -45,16 +46,29 @@ import com.familia.listacompra.ui.profile.ProfileScreen
 import com.familia.listacompra.ui.profile.ProfileViewModel
 import com.familia.listacompra.ui.scanner.ScannerScreen
 import com.familia.listacompra.ui.scanner.ScannerViewModel
+import com.familia.listacompra.ui.session.SessionState
 import com.familia.listacompra.ui.session.SessionViewModel
 import com.familia.listacompra.ui.session.StartScreen
 
 /** Navegación de toda la app: una única pila de pantallas que sigue el estado de la sesión. */
 @Composable
-fun NavigationWrapper(sessionViewModel: SessionViewModel = hiltViewModel()) {
+fun NavigationWrapper(
+    newsTarget: NewsTarget?,
+    onNewsOpened: () -> Unit,
+    sessionViewModel: SessionViewModel = hiltViewModel(),
+) {
     val session by sessionViewModel.state.collectAsStateWithLifecycle()
     val backStack = rememberNavBackStack(Start)
 
-    LaunchedEffect(session) { backStack.followSession(session) }
+    LaunchedEffect(session, newsTarget) {
+        backStack.followSession(session)
+        // Si se abre la app desde una notificación, hay que esperar a que se compruebe la sesión.
+        val ready = session as? SessionState.Ready
+        if (ready != null && newsTarget != null) {
+            backStack.openNews(newsTarget, ready)
+            onNewsOpened()
+        }
+    }
 
     Scaffold(
         bottomBar = { BottomBar(backStack, onOpenTab = { backStack.openTab(it) }) },
@@ -100,7 +114,7 @@ fun NavigationWrapper(sessionViewModel: SessionViewModel = hiltViewModel()) {
                 entry<Lists> { screen ->
                     ListsScreen(
                         viewModel = hiltViewModel<ListsViewModel, ListsViewModel.Factory> {
-                            it.create(screen.familyId)
+                            it.create(screen.userId, screen.familyId)
                         },
                         onOpenList = { backStack.open(ListDetail(screen.familyId, it)) },
                     )

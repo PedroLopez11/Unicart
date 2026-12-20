@@ -13,10 +13,13 @@ import kotlinx.coroutines.flow.Flow
 interface ShoppingListRepository {
     fun observeLists(familyId: String): Flow<List<ShoppingList>>
 
+    /** Las listas que hay ahora en el servidor, sin usar la copia local. Falla sin conexión. */
+    suspend fun fetchLists(familyId: String): List<ShoppingList>
+
     /** Emite null si la lista no existe o la ha borrado alguien. */
     fun observeList(familyId: String, listId: String): Flow<ShoppingList?>
 
-    suspend fun createList(familyId: String, name: String)
+    suspend fun createList(familyId: String, name: String, userId: String)
 
     suspend fun renameList(familyId: String, listId: String, name: String)
 

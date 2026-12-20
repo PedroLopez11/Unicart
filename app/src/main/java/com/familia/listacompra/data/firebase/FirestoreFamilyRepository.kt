@@ -10,6 +10,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.MetadataChanges
+import com.google.firebase.firestore.Source
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -41,6 +42,10 @@ class FirestoreFamilyRepository(private val firestore: FirebaseFirestore) : Fami
 
     override fun observeFamily(familyId: String): Flow<Family?> =
         firestore.familyDocument(familyId).snapshotFlow().map { it.toFamily() }
+
+    override suspend fun fetchFamily(familyId: String): Family? = firebaseCall {
+        firestore.familyDocument(familyId).get(Source.SERVER).await().toFamily()
+    }
 
     override suspend fun createFamily(familyName: String, userId: String, userName: String) {
         val familyRef = firestore.collection("families").document()

@@ -4,6 +4,7 @@ import com.familia.listacompra.data.AppError
 import com.familia.listacompra.data.AppException
 import com.familia.listacompra.data.model.Family
 import com.familia.listacompra.data.model.FamilyMember
+import com.familia.listacompra.data.model.FamilySnapshot
 import com.familia.listacompra.data.model.Product
 import com.familia.listacompra.data.model.ProductForm
 import com.familia.listacompra.data.model.ShoppingItem
@@ -12,10 +13,12 @@ import com.familia.listacompra.data.model.ThemeMode
 import com.familia.listacompra.data.model.User
 import com.familia.listacompra.data.repository.AuthRepository
 import com.familia.listacompra.data.repository.FamilyRepository
+import com.familia.listacompra.data.repository.FamilySnapshotRepository
 import com.familia.listacompra.data.repository.ProductLookupRepository
 import com.familia.listacompra.data.repository.ProductRepository
 import com.familia.listacompra.data.repository.SettingsRepository
 import com.familia.listacompra.data.repository.ShoppingListRepository
+import com.familia.listacompra.notifications.FamilyNewsScheduler
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,6 +60,8 @@ class FakeFamilyRepository : FamilyRepository {
 
     override fun observeFamily(familyId: String): Flow<Family?> = family
 
+    override suspend fun fetchFamily(familyId: String): Family? = family.value
+
     override suspend fun createFamily(familyName: String, userId: String, userName: String) {
         family.value =
             Family("family", familyName, INVITE_CODE, listOf(FamilyMember(userId, userName)))
@@ -82,10 +87,51 @@ class FakeFamilyRepository : FamilyRepository {
 
 class FakeSettingsRepository : SettingsRepository {
     override val themeMode = MutableStateFlow(ThemeMode.SYSTEM)
+    override val notificationsEnabled = MutableStateFlow(false)
 
     override suspend fun setThemeMode(mode: ThemeMode) {
         themeMode.value = mode
     }
+
+    override suspend fun setNotificationsEnabled(enabled: Boolean) {
+        notificationsEnabled.value = enabled
+    }
+}
+
+class FakeFamilySnapshotRepository : FamilySnapshotRepository {
+    var snapshot: FamilySnapshot? = null
+
+    override suspend fun load(): FamilySnapshot? = snapshot
+
+    override suspend fun save(snapshot: FamilySnapshot?) {
+        this.snapshot = snapshot
+    }
+
+    override suspend fun markSeen(
+        familyId: String,
+        listIds: Set<String>,
+        memberIds: Set<String>,
+    ) {
+        val known = snapshot?.takeIf { it.familyId == familyId } ?: return
+        snapshot = known.copy(
+            listIds = known.listIds + listIds,
+            memberIds = known.memberIds + memberIds,
+        )
+    }
+}
+
+class FakeFamilyNewsScheduler : FamilyNewsScheduler {
+    var isRunning = false
+
+    override fun start() {
+        isRunning = true
+    }
+
+    override fun stop() {
+        isRunning = false
+    }
+
+    override fun checkNow() = Unit
 }
 
 /** Con [isOffline] se comporta como Firestore sin cobertura: guarda en local y no termina. */
@@ -125,11 +171,16 @@ class FakeShoppingListRepository : ShoppingListRepository {
 
     override fun observeLists(familyId: String): Flow<List<ShoppingList>> = lists
 
+    override suspend fun fetchLists(familyId: String): List<ShoppingList> {
+        failure?.let { throw AppException(it) }
+        return lists.value
+    }
+
     override fun observeList(familyId: String, listId: String): Flow<ShoppingList?> =
         lists.map { lists -> lists.find { it.id == listId } }
 
-    override suspend fun createList(familyId: String, name: String) {
-        lists.update { it + ShoppingList("list-${it.size}", name) }
+    override suspend fun createList(familyId: String, name: String, userId: String) {
+        lists.update { it + ShoppingList("list-${it.size}", name, createdBy = userId) }
     }
 
     override suspend fun renameList(familyId: String, listId: String, name: String) {

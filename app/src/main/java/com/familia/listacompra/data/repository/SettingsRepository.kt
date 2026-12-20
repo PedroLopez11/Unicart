@@ -7,5 +7,10 @@ import kotlinx.coroutines.flow.Flow
 interface SettingsRepository {
     val themeMode: Flow<ThemeMode>
 
+    /** Si el usuario quiere avisos de las novedades de la familia. */
+    val notificationsEnabled: Flow<Boolean>
+
     suspend fun setThemeMode(mode: ThemeMode)
+
+    suspend fun setNotificationsEnabled(enabled: Boolean)
 }

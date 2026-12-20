@@ -6,7 +6,9 @@ import com.familia.listacompra.data.AppError
 import com.familia.listacompra.data.model.ThemeMode
 import com.familia.listacompra.data.repository.AuthRepository
 import com.familia.listacompra.data.repository.FamilyRepository
+import com.familia.listacompra.data.repository.FamilySnapshotRepository
 import com.familia.listacompra.data.repository.SettingsRepository
+import com.familia.listacompra.notifications.FamilyNewsScheduler
 import com.familia.listacompra.ui.WhileUiSubscribed
 import com.familia.listacompra.ui.launchReportingErrors
 import com.familia.listacompra.ui.reportingErrors
@@ -25,6 +27,7 @@ data class ProfileUiState(
     val userName: String = "",
     val familyName: String = "",
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val notificationsEnabled: Boolean = false,
     val error: AppError? = null,
 )
 
@@ -36,6 +39,8 @@ class ProfileViewModel @AssistedInject constructor(
     authRepository: AuthRepository,
     familyRepository: FamilyRepository,
     private val settingsRepository: SettingsRepository,
+    private val snapshotRepository: FamilySnapshotRepository,
+    private val newsScheduler: FamilyNewsScheduler,
 ) : ViewModel() {
 
     private val errors = MutableStateFlow<AppError?>(null)
@@ -44,14 +49,16 @@ class ProfileViewModel @AssistedInject constructor(
         authRepository.currentUser,
         familyRepository.observeFamily(familyId).reportingErrors(errors, fallback = null),
         settingsRepository.themeMode,
+        settingsRepository.notificationsEnabled,
         errors,
-    ) { user, family, themeMode, error ->
+    ) { user, family, themeMode, notificationsEnabled, error ->
         ProfileUiState(
             isLoading = false,
             email = user?.email.orEmpty(),
             userName = family?.members?.find { it.id == userId }?.name.orEmpty(),
             familyName = family?.name.orEmpty(),
             themeMode = themeMode,
+            notificationsEnabled = notificationsEnabled,
             error = error,
         )
     }.stateIn(viewModelScope, WhileUiSubscribed, ProfileUiState())
@@ -59,6 +66,22 @@ class ProfileViewModel @AssistedInject constructor(
     fun setThemeMode(mode: ThemeMode) {
         launchReportingErrors(errors) { settingsRepository.setThemeMode(mode) }
     }
+
+    fun setNotificationsEnabled(enabled: Boolean) {
+        launchReportingErrors(errors) {
+            if (enabled) {
+                // Lo ocurrido mientras estaban desactivadas no se notifica.
+                snapshotRepository.save(null)
+                settingsRepository.setNotificationsEnabled(true)
+                newsScheduler.start()
+            } else {
+                settingsRepository.setNotificationsEnabled(false)
+                newsScheduler.stop()
+            }
+        }
+    }
+
+    fun checkNewsNow() = newsScheduler.checkNow()
 
     fun onErrorShown() {
         errors.value = null

@@ -11,6 +11,7 @@
     <string name="back">Volver</string>
     <string name="retry">Reintentar</string>
     <string name="more_options">Más opciones</string>
+    <string name="open_settings">Abrir ajustes</string>
     <string name="sign_out">Cerrar sesión</string>
     <string name="name">Nombre</string>
 
@@ -58,6 +59,17 @@
     <string name="theme_system">Sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
+    <string name="notifications">Notificaciones</string>
+    <string name="notifications_text">Cuando alguien crea una lista o se une a la familia. Pueden tardar unos minutos.</string>
+    <string name="notifications_denied">Las notificaciones de Unicart están bloqueadas en el móvil.</string>
+    <string name="notifications_check_now">Comprobar ahora (pruebas)</string>
+
+    <!-- Notificaciones -->
+    <string name="notifications_channel">Novedades de la familia</string>
+    <string name="notification_new_list">Nueva lista</string>
+    <string name="notification_new_list_text">%1$s ha creado «%2$s»</string>
+    <string name="notification_new_member">Nuevo miembro</string>
+    <string name="notification_new_member_text">%1$s se ha unido a la familia</string>
 
     <!-- Listas -->
     <string name="new_list">Nueva lista</string>
@@ -98,7 +110,6 @@
     <string name="scanner_permission_text">Unicart necesita la cámara para leer códigos de barras. No se guarda ninguna imagen.</string>
     <string name="scanner_allow_camera">Permitir cámara</string>
     <string name="scanner_permission_settings_text">El permiso de cámara está denegado. Puedes activarlo en los ajustes de la aplicación.</string>
-    <string name="scanner_open_settings">Abrir ajustes</string>
     <string name="scanner_found">Datos de Open Food Facts. Revísalos antes de guardar.</string>
     <string name="scanner_not_found">No hemos encontrado este código. Escribe tú los datos.</string>
     <string name="scanner_lookup_failed">No se ha podido buscar el código. Escribe tú los datos o prueba más tarde.</string>
