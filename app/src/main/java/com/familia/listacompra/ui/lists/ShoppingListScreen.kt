@@ -49,6 +49,7 @@ import com.familia.listacompra.ui.components.CenteredMessage
 import com.familia.listacompra.ui.components.ErrorSnackbarEffect
 import com.familia.listacompra.ui.components.LoadingBox
 import com.familia.listacompra.ui.components.labelRes
+import com.familia.listacompra.ui.components.readableWidth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -123,7 +124,9 @@ private fun ItemList(
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .readableWidth(),
         // Hueco inferior para que el botón flotante no tape el último producto.
         contentPadding = PaddingValues(bottom = 88.dp),
     ) {

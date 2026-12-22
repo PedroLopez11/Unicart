@@ -44,6 +44,7 @@ import com.familia.listacompra.ui.components.ProductDialog
 import com.familia.listacompra.ui.components.ProductSearchField
 import com.familia.listacompra.ui.components.labelRes
 import com.familia.listacompra.ui.components.matching
+import com.familia.listacompra.ui.components.readableWidth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,7 +94,8 @@ fun ProductsScreen(viewModel: ProductsViewModel, onOpenScanner: () -> Unit) {
             else -> Column(
                 Modifier
                     .fillMaxSize()
-                    .padding(padding),
+                    .padding(padding)
+                    .readableWidth(),
             ) {
                 ProductSearchField(query, { query = it }, Modifier.padding(16.dp, 8.dp))
                 val visible = uiState.products.matching(query)
@@ -114,6 +116,7 @@ fun ProductsScreen(viewModel: ProductsViewModel, onOpenScanner: () -> Unit) {
         ProductDialog(
             title = stringResource(R.string.new_product),
             supermarkets = uiState.supermarkets,
+            isDuplicate = { viewModel.isDuplicate(null, it) },
             onConfirm = { form, _ -> viewModel.saveProduct(null, form) },
             onDismiss = { isCreating = false },
         )
@@ -123,6 +126,7 @@ fun ProductsScreen(viewModel: ProductsViewModel, onOpenScanner: () -> Unit) {
             title = stringResource(R.string.edit_product),
             supermarkets = uiState.supermarkets,
             initial = product.toForm(),
+            isDuplicate = { viewModel.isDuplicate(product, it) },
             onConfirm = { form, _ -> viewModel.saveProduct(product, form) },
             onDismiss = { editing = null },
         )

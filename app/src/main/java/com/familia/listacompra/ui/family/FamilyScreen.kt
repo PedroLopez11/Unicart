@@ -41,6 +41,7 @@ import com.familia.listacompra.data.model.Family
 import com.familia.listacompra.ui.components.ConfirmDialog
 import com.familia.listacompra.ui.components.ErrorSnackbarEffect
 import com.familia.listacompra.ui.components.LoadingBox
+import com.familia.listacompra.ui.components.readableWidth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,6 +67,7 @@ fun FamilyScreen(viewModel: FamilyViewModel, userId: String) {
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
+                    .readableWidth()
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {

@@ -45,20 +45,30 @@ class ProductsViewModel @AssistedInject constructor(
         ProductsUiState(isLoading = false, products = products, error = error)
     }.stateIn(viewModelScope, WhileUiSubscribed, ProductsUiState())
 
+    /** Indica si ya hay otro producto igual, sin contar el que se edita. */
+    fun isDuplicate(editing: Product?, form: ProductForm): Boolean =
+        isDuplicate(form.toProduct(editing))
+
     /** Crea un producto, o modifica [editing] si se indica. No permite repetidos. */
     fun saveProduct(editing: Product?, form: ProductForm) {
-        val products = uiState.value.products
-        // Sin contar el que se edita, para poder corregir cómo se escribió su supermercado.
-        val knownSupermarkets = Supermarkets.suggestions(products.filter { it.id != editing?.id })
-        val product = form.toProduct(
-            id = editing?.id ?: UUID.randomUUID().toString(),
-            knownSupermarkets = knownSupermarkets,
-        )
-        if (products.any { it.id != product.id && it.isSameAs(product) }) {
+        val product = form.toProduct(editing)
+        if (isDuplicate(product)) {
             errors.value = AppError.DUPLICATE_PRODUCT
             return
         }
         launchReportingErrors(errors) { productRepository.saveProduct(familyId, product) }
+    }
+
+    private fun isDuplicate(product: Product): Boolean =
+        uiState.value.products.any { it.id != product.id && it.isSameAs(product) }
+
+    private fun ProductForm.toProduct(editing: Product?): Product {
+        // Sin contar el que se edita, para poder corregir cómo se escribió su supermercado.
+        val others = uiState.value.products.filter { it.id != editing?.id }
+        return toProduct(
+            id = editing?.id ?: UUID.randomUUID().toString(),
+            knownSupermarkets = Supermarkets.suggestions(others),
+        )
     }
 
     fun deleteProduct(product: Product) {

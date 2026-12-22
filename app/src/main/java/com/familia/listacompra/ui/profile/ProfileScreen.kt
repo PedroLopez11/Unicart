@@ -36,6 +36,7 @@ import com.familia.listacompra.R
 import com.familia.listacompra.data.model.ThemeMode
 import com.familia.listacompra.ui.components.ErrorSnackbarEffect
 import com.familia.listacompra.ui.components.LoadingBox
+import com.familia.listacompra.ui.components.readableWidth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,6 +58,7 @@ fun ProfileScreen(viewModel: ProfileViewModel, onSignOut: () -> Unit) {
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
+                    .readableWidth()
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {

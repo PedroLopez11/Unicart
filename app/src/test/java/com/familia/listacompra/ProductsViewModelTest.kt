@@ -12,7 +12,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -47,6 +49,15 @@ class ProductsViewModelTest {
 
         assertEquals(AppError.DUPLICATE_PRODUCT, viewModel.uiState.value.error)
         assertEquals(listOf(yogurt), repository.products.value)
+    }
+
+    @Test
+    fun `avisa de un repetido antes de guardar, pero no del que se edita`() = test {
+        val viewModel = createViewModel()
+
+        assertTrue(viewModel.isDuplicate(null, ProductForm("yogur", supermarket = "LIDL")))
+        assertFalse(viewModel.isDuplicate(null, ProductForm("Arroz")))
+        assertFalse(viewModel.isDuplicate(yogurt, yogurt.toForm()))
     }
 
     @Test

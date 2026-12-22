@@ -8,8 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
@@ -72,13 +73,16 @@ fun ListsScreen(viewModel: ListsViewModel, onOpenList: (String) -> Unit) {
                 text = stringResource(R.string.lists_empty),
                 modifier = Modifier.padding(padding),
             )
-            else -> LazyColumn(
+            // Una columna en un móvil en vertical y las que quepan en pantallas más anchas.
+            else -> LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 300.dp),
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
                 // Hueco inferior para que el botón flotante no tape la última lista.
                 contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 88.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(uiState.lists, key = { it.id }) { list ->
                     ListCard(

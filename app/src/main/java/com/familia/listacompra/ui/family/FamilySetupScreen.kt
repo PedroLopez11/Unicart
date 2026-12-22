@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.familia.listacompra.R
 import com.familia.listacompra.data.model.MAX_NAME_LENGTH
 import com.familia.listacompra.ui.components.messageRes
+import com.familia.listacompra.ui.components.readableWidth
 
 @Composable
 fun FamilySetupScreen(viewModel: FamilySetupViewModel, onSignOut: () -> Unit) {
@@ -46,6 +47,7 @@ fun FamilySetupScreen(viewModel: FamilySetupViewModel, onSignOut: () -> Unit) {
             .fillMaxSize()
             .safeDrawingPadding()
             .verticalScroll(rememberScrollState())
+            .readableWidth()
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,

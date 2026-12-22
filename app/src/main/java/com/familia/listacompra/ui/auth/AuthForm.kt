@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.familia.listacompra.R
 import com.familia.listacompra.ui.components.messageRes
+import com.familia.listacompra.ui.components.readableWidth
 
 /**
  * Parte común de las pantallas de acceso y registro.
@@ -48,6 +49,7 @@ internal fun AuthForm(
             .fillMaxSize()
             .safeDrawingPadding()
             .verticalScroll(rememberScrollState())
+            .readableWidth()
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
